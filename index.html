@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matriz de Riesgos | Yilber Steven Tacha Machado</title>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;600;700;800;900&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Burgundy / Wine corporate palette — totally different from competitor's teal */
+  --p900:#1a0a0f;--p800:#3b0f1e;--p700:#6b1a30;--p600:#8b2040;
+  --p500:#a8264e;--p400:#c43b65;--p300:#d4738a;--p100:#f5dce3;--p050:#fdf4f6;
+  --g500:#b8860b;--g400:#d4a017;--g300:#e8c547;--g100:#fdf4cc;
+  --n900:#1c1917;--n800:#292524;--n700:#44403c;--n600:#57534e;
+  --n400:#a8a29e;--n200:#e7e5e4;--n100:#f5f5f4;--n050:#fafaf9;
+  --red:#dc2626;--orange:#c2410c;--yellow:#92400e;--low:#15803d;
+  --white:#fff;--text:#1c1917;--muted:#78716c;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Open Sans',sans-serif;background:var(--white);color:var(--text);overflow-x:hidden;}
+
+/* PROGRESS */
+#prog{position:fixed;top:0;left:0;height:4px;width:0%;z-index:9999;
+  background:linear-gradient(90deg,var(--p500),var(--g400));
+  box-shadow:0 0 12px rgba(168,38,78,.6);}
+
+/* NAV */
+nav{position:fixed;top:4px;left:0;right:0;z-index:1000;
+  background:rgba(26,10,15,.97);backdrop-filter:blur(18px);
+  border-bottom:1px solid rgba(168,38,78,.3);}
+.nav-in{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 28px;}
+.nbrand{font-family:'Raleway',sans-serif;font-size:13px;font-weight:900;
+  color:var(--g400);letter-spacing:2px;text-transform:uppercase;padding:15px 0;white-space:nowrap;}
+.nlinks{display:flex;overflow-x:auto;scrollbar-width:none;}
+.nlinks::-webkit-scrollbar{display:none;}
+.nlinks a{padding:17px 13px;text-decoration:none;color:rgba(255,255,255,.48);
+  font-family:'Raleway',sans-serif;font-size:11.5px;font-weight:700;white-space:nowrap;
+  border-bottom:2px solid transparent;transition:.25s;letter-spacing:.6px;text-transform:uppercase;}
+.nlinks a:hover,.nlinks a.act{color:var(--g400);border-color:var(--g400);}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;
+  background:var(--p900);padding-top:80px;}
+.hero-bg{position:absolute;inset:0;
+  background:url('https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=1800&q=80') center/cover;
+  opacity:.13;}
+.hero-ov{position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(26,10,15,.98) 50%,rgba(107,26,48,.55) 100%);}
+/* diagonal lines pattern — totally different from competitor dots */
+.hero-pat{position:absolute;inset:0;opacity:.06;
+  background-image:repeating-linear-gradient(45deg,var(--g400) 0,var(--g400) 1px,transparent 0,transparent 50%);
+  background-size:20px 20px;}
+.pts{position:absolute;inset:0;pointer-events:none;}
+.pt{position:absolute;border-radius:50%;background:var(--g400);opacity:0;animation:fp 8s infinite ease-in-out;}
+@keyframes fp{0%{opacity:0;transform:translateY(0);}50%{opacity:.18;}100%{opacity:0;transform:translateY(-120px) scale(.3);}}
+.hero-c{position:relative;z-index:2;padding:80px 60px;max-width:900px;}
+.htag{display:inline-flex;align-items:center;gap:8px;
+  background:rgba(212,160,23,.1);border:1px solid rgba(212,160,23,.35);
+  color:var(--g400);font-family:'Raleway',sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:2.5px;text-transform:uppercase;padding:7px 20px;border-radius:4px;
+  margin-bottom:28px;animation:fu .8s .2s both;}
+.htag .dot{width:7px;height:7px;border-radius:50%;background:var(--g400);animation:blink 1.5s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.15;}}
+.hero h1{font-family:'Raleway',sans-serif;font-size:clamp(2.6rem,5.5vw,5rem);font-weight:900;
+  color:#fff;line-height:1.05;margin-bottom:22px;animation:fu .8s .4s both;}
+.hero h1 .acc{color:var(--g300);}
+.hero-sub{font-size:1.05rem;color:rgba(255,255,255,.55);line-height:1.85;max-width:600px;
+  margin-bottom:40px;animation:fu .8s .6s both;font-weight:300;}
+.hpills{display:flex;gap:10px;flex-wrap:wrap;animation:fu .8s .8s both;}
+.hpill{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+  color:rgba(255,255,255,.75);padding:8px 18px;border-radius:4px;
+  font-size:12px;font-weight:600;font-family:'Raleway',sans-serif;}
+.bob{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);z-index:2;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  color:rgba(255,255,255,.22);font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  animation:boba 2s infinite;}
+.bob::before{content:'';width:2px;height:36px;
+  background:linear-gradient(to bottom,var(--g400),transparent);display:block;}
+@keyframes boba{0%,100%{transform:translateX(-50%);}50%{transform:translateX(-50%) translateY(9px);}}
+@keyframes fu{from{opacity:0;transform:translateY(26px);}to{opacity:1;transform:translateY(0);}}
+
+/* UTIL */
+.sec{padding:88px 0;}
+.w{max-width:1120px;margin:0 auto;padding:0 36px;}
+.ew{font-family:'Raleway',sans-serif;font-size:10.5px;font-weight:800;letter-spacing:3px;
+  text-transform:uppercase;color:var(--p500);margin-bottom:12px;display:flex;align-items:center;gap:9px;}
+.ew::before{content:'';width:20px;height:2px;background:var(--p500);flex-shrink:0;}
+h2.st{font-family:'Raleway',sans-serif;font-size:clamp(1.9rem,3.2vw,2.8rem);font-weight:900;
+  color:var(--n900);line-height:1.1;margin-bottom:12px;}
+h2.st .hl{color:var(--p600);}
+.lead{font-size:.95rem;color:var(--muted);line-height:1.82;max-width:660px;margin-bottom:44px;}
+.fu{opacity:0;transform:translateY(36px);transition:all .65s cubic-bezier(.25,.8,.25,1);}
+.fu.on{opacity:1;transform:none;}
+.dark-ew{color:var(--g400);}
+.dark-ew::before{background:var(--g400);}
+
+/* ── A DEFINICION ── */
+#definicion{background:var(--p050);}
+.def-g{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center;}
+.def-g img{width:100%;border-radius:14px;object-fit:cover;max-height:430px;
+  box-shadow:0 24px 70px rgba(26,10,15,.22);display:block;}
+.def-box{background:linear-gradient(135deg,var(--p800),var(--p700));border-radius:14px;padding:34px;color:#fff;margin-bottom:22px;}
+.def-box h4{font-family:'Raleway',sans-serif;font-size:1rem;font-weight:800;color:var(--g300);margin-bottom:12px;}
+.def-box p{font-size:.87rem;opacity:.82;line-height:1.78;}
+.carac6{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;}
+.carac{background:#fff;border-radius:12px;padding:18px;border-top:3px solid var(--p500);
+  box-shadow:0 4px 18px rgba(26,10,15,.07);transition:.3s;}
+.carac:hover{transform:translateY(-4px);box-shadow:0 14px 36px rgba(26,10,15,.12);}
+.carac .ci{font-size:1.6rem;margin-bottom:9px;}
+.carac h5{font-family:'Raleway',sans-serif;font-size:.83rem;font-weight:800;color:var(--n800);margin-bottom:5px;}
+.carac p{font-size:.77rem;color:var(--muted);line-height:1.58;}
+
+/* ── B IDENTIFICACION ── */
+#identificacion{background:#fff;}
+.fuentes3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:40px;}
+.ftcard{background:var(--n050);border-radius:12px;padding:20px;border-left:3px solid var(--p500);}
+.ftcard .fi{font-size:1.5rem;margin-bottom:8px;}
+.ftcard h5{font-family:'Raleway',sans-serif;font-size:.84rem;font-weight:800;color:var(--n800);margin-bottom:5px;}
+.ftcard p{font-size:.77rem;color:var(--muted);line-height:1.55;}
+.id-g{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;}
+.id-g img{width:100%;border-radius:14px;object-fit:cover;max-height:520px;
+  box-shadow:0 20px 50px rgba(26,10,15,.13);}
+.ckbox{background:var(--p900);border-radius:14px;padding:28px;}
+.ckbox h4{font-family:'Raleway',sans-serif;font-size:.9rem;font-weight:800;color:var(--g300);margin-bottom:20px;}
+.ck{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07);}
+.ck:last-child{border-bottom:none;}
+.ck .cnum{width:24px;height:24px;border-radius:5px;background:rgba(212,160,23,.15);
+  border:1px solid rgba(212,160,23,.3);color:var(--g400);font-size:11px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ck p{font-size:.79rem;color:rgba(255,255,255,.66);line-height:1.55;}
+
+/* ── C PROBABILIDAD ── */
+#probabilidad{background:var(--p050);}
+.pi-g{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;}
+.pi-g img{width:100%;border-radius:14px;object-fit:cover;max-height:420px;
+  box-shadow:0 20px 50px rgba(26,10,15,.14);}
+.pi-cards{display:flex;flex-direction:column;gap:16px;}
+.pic{border-radius:13px;padding:24px;display:flex;gap:16px;align-items:flex-start;
+  border:1px solid var(--n200);transition:.3s;background:#fff;}
+.pic:hover{box-shadow:0 10px 32px rgba(26,10,15,.09);transform:translateY(-3px);}
+.pic.prob{border-left:4px solid var(--p500);}
+.pic.imp{border-left:4px solid var(--g500);}
+.pic.both{border-left:4px solid var(--n700);}
+.pic .pico{width:46px;height:46px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;}
+.pic.prob .pico{background:var(--p100);}
+.pic.imp .pico{background:var(--g100);}
+.pic.both .pico{background:var(--n100);}
+.pic h5{font-family:'Raleway',sans-serif;font-size:.9rem;font-weight:800;color:var(--n800);margin-bottom:6px;}
+.pic p{font-size:.8rem;color:var(--muted);line-height:1.65;}
+.donut-pair{display:flex;gap:28px;justify-content:center;margin-top:24px;flex-wrap:wrap;}
+.dp-item{text-align:center;}
+.dp-item canvas{display:block;margin:0 auto 8px;}
+.dp-item .dl{font-size:.76rem;font-weight:700;color:var(--muted);line-height:1.4;}
+
+/* ── D EVALUACION ── */
+#evaluacion{background:#fff;}
+.eval-g{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;}
+.eval-g img{width:100%;border-radius:14px;object-fit:cover;max-height:420px;
+  box-shadow:0 20px 50px rgba(26,10,15,.13);}
+.escala-box{background:var(--p900);border-radius:14px;padding:28px;}
+.escala-box h4{font-family:'Raleway',sans-serif;font-size:.9rem;font-weight:800;color:var(--g300);margin-bottom:20px;}
+.bitem{margin-bottom:15px;}
+.blbl{display:flex;justify-content:space-between;margin-bottom:5px;}
+.blbl span:first-child{font-size:.79rem;font-weight:600;color:rgba(255,255,255,.78);}
+.blbl .bpct{font-size:.78rem;font-weight:800;}
+.btrack{height:8px;background:rgba(255,255,255,.08);border-radius:8px;overflow:hidden;}
+.bfill{height:100%;border-radius:8px;width:0%;transition:width 1.5s cubic-bezier(.25,.8,.25,1);}
+.ediv{height:1px;background:rgba(255,255,255,.1);margin:22px 0;}
+.nivel{display:flex;align-items:center;gap:12px;margin-bottom:13px;}
+.nbox{width:42px;height:42px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-family:'Raleway',sans-serif;font-size:.95rem;font-weight:900;flex-shrink:0;}
+.ntxt h6{font-family:'Raleway',sans-serif;font-size:.83rem;font-weight:800;color:#fff;margin-bottom:3px;}
+.ntxt p{font-size:.74rem;color:rgba(255,255,255,.48);line-height:1.45;}
+
+/* ── E REPRESENTACION ── */
+#representacion{background:var(--p050);}
+.heat-intro{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;margin-bottom:44px;}
+.heat-intro img{width:100%;border-radius:14px;object-fit:cover;max-height:380px;
+  box-shadow:0 20px 50px rgba(26,10,15,.14);}
+.heat-txt h4{font-family:'Raleway',sans-serif;font-size:1.05rem;font-weight:800;color:var(--n800);margin-bottom:14px;}
+.heat-txt p{font-size:.86rem;color:var(--muted);line-height:1.78;margin-bottom:10px;}
+.heat-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:16px;}
+.hleg{display:flex;align-items:center;gap:7px;font-size:.78rem;font-weight:700;color:var(--muted);}
+.hleg-dot{width:14px;height:14px;border-radius:3px;}
+.heat-map-wrap{overflow-x:auto;}
+.heat-map{display:grid;grid-template-columns:72px repeat(5,1fr);gap:4px;min-width:520px;}
+.hcell{border-radius:7px;padding:11px 5px;text-align:center;
+  font-family:'Raleway',sans-serif;font-size:10.5px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;min-height:50px;transition:.3s;line-height:1.3;}
+.hcell:hover{transform:scale(1.05);z-index:2;position:relative;}
+.hhead{background:transparent;color:var(--n600);font-size:10px;font-weight:700;letter-spacing:.4px;}
+.hlabel{background:var(--p800);color:#fff;font-size:10px;font-weight:700;border-radius:7px;}
+.hlow{background:#d1fae5;color:#064e3b;}
+.hmed{background:#fef3c7;color:#78350f;}
+.hhigh{background:#fed7aa;color:#7c2d12;}
+.hcrit{background:#fecdd3;color:#881337;}
+
+/* ── EJEMPLO SECTOR ── */
+#ejemplo{background:#fff;}
+.sector-hero{background:linear-gradient(135deg,var(--p800),var(--p900));border-radius:18px;padding:42px;color:#fff;
+  display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;margin-bottom:40px;}
+.sector-hero img{width:100%;border-radius:12px;object-fit:cover;max-height:300px;opacity:.82;}
+.sector-hero h4{font-family:'Raleway',sans-serif;font-size:1.3rem;font-weight:900;color:var(--g300);margin-bottom:12px;}
+.sector-hero p{font-size:.86rem;opacity:.76;line-height:1.8;}
+.matrix-wrap{overflow-x:auto;}
+table.matrix{width:100%;border-collapse:collapse;font-size:.79rem;min-width:920px;}
+table.matrix thead tr{background:var(--p900);color:#fff;}
+table.matrix thead th{padding:14px 11px;text-align:left;
+  font-family:'Raleway',sans-serif;font-size:.76rem;font-weight:800;letter-spacing:.5px;white-space:nowrap;}
+table.matrix tbody tr{border-bottom:1px solid var(--n200);transition:.2s;}
+table.matrix tbody tr:hover{background:var(--p050);}
+table.matrix tbody td{padding:11px;color:var(--muted);line-height:1.5;vertical-align:top;}
+table.matrix tbody td:first-child{font-weight:700;color:var(--n800);}
+.bn{display:inline-block;padding:4px 11px;border-radius:20px;font-size:10px;font-weight:800;
+  font-family:'Raleway',sans-serif;letter-spacing:.5px;}
+.bn-bajo{background:#d1fae5;color:#064e3b;}
+.bn-medio{background:#fef3c7;color:#78350f;}
+.bn-alto{background:#fed7aa;color:#7c2d12;}
+.bn-crit{background:#fecdd3;color:#881337;}
+
+/* ── CONCLUSION ── */
+#conclusion{background:linear-gradient(135deg,var(--p900),var(--p700) 55%,var(--p500));
+  position:relative;overflow:hidden;}
+.cbg{position:absolute;inset:0;
+  background:url('https://images.unsplash.com/photo-1586773860418-d37222d8fce3?w=1400&q=80') center/cover;
+  opacity:.06;}
+.cin{position:relative;z-index:2;text-align:center;padding:90px 40px;max-width:820px;margin:0 auto;}
+.cin .ey{color:var(--g300);font-family:'Raleway',sans-serif;font-size:11px;font-weight:800;
+  letter-spacing:3px;text-transform:uppercase;margin-bottom:18px;}
+.cin h2{font-family:'Raleway',sans-serif;font-size:clamp(1.8rem,3vw,2.8rem);font-weight:900;
+  color:#fff;margin-bottom:18px;line-height:1.12;}
+.cin p{font-size:.94rem;color:rgba(255,255,255,.66);line-height:1.85;margin-bottom:14px;}
+.cquote{background:rgba(212,160,23,.1);border:1px solid rgba(212,160,23,.28);border-radius:12px;
+  padding:24px 32px;margin-top:28px;font-size:1rem;font-style:italic;
+  color:var(--g300);line-height:1.7;font-weight:600;font-family:'Raleway',sans-serif;}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:36px 0;}
+.trio-box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  border-radius:12px;padding:24px;text-align:center;}
+.trio-box .tn{font-family:'Raleway',sans-serif;font-size:2.2rem;font-weight:900;color:var(--g300);}
+.trio-box .tl{font-size:.78rem;color:rgba(255,255,255,.5);margin-top:6px;line-height:1.4;}
+
+/* AUTHOR */
+.auth-sec{background:var(--p900);padding:64px 36px;}
+.auth-card{max-width:480px;margin:0 auto;text-align:center;background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:48px 32px;}
+.aav{width:84px;height:84px;border-radius:50%;
+  background:linear-gradient(135deg,var(--p600),var(--g400));
+  display:flex;align-items:center;justify-content:center;font-size:2.4rem;margin:0 auto 20px;}
+.auth-card h3{font-family:'Raleway',sans-serif;font-size:1.35rem;font-weight:900;color:#fff;margin-bottom:6px;}
+.auth-card .uni{color:var(--g400);font-family:'Raleway',sans-serif;font-size:.9rem;font-weight:700;margin-bottom:4px;}
+.auth-card .dt{color:rgba(255,255,255,.33);font-size:.82rem;}
+.adiv{width:44px;height:2px;background:var(--p600);margin:20px auto;}
+.auth-card .cr{color:rgba(255,255,255,.43);font-size:.83rem;line-height:1.7;}
+
+/* REFS */
+.refs{background:var(--p050);padding:48px 0;}
+.refs h3{font-family:'Raleway',sans-serif;font-size:1.1rem;font-weight:800;color:var(--n800);margin-bottom:20px;}
+.refs p{font-size:.79rem;color:var(--muted);line-height:1.8;margin-bottom:8px;
+  padding-left:14px;border-left:3px solid var(--p400);}
+
+footer{background:var(--p900);padding:20px 36px;text-align:center;
+  color:rgba(255,255,255,.22);font-size:11.5px;}
+
+@media(max-width:900px){
+  .def-g,.id-g,.pi-g,.eval-g,.heat-intro,.sector-hero{grid-template-columns:1fr;}
+  .carac6,.fuentes3{grid-template-columns:1fr 1fr;}
+  .trio{grid-template-columns:1fr 1fr;}
+  .hero-c{padding:60px 24px;}
+}
+@media(max-width:580px){
+  .carac6,.fuentes3,.trio{grid-template-columns:1fr 1fr;}
+  .w{padding:0 16px;}
+}
+</style>
+</head>
+<body>
+
+<div id="prog"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-in">
+    <div class="nbrand">⚕️ Gestión de Riesgos</div>
+    <div class="nlinks">
+      <a href="#definicion">Definición</a>
+      <a href="#identificacion">Identificación</a>
+      <a href="#probabilidad">Prob. e Impacto</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#representacion">Matriz</a>
+      <a href="#ejemplo">Ejemplo</a>
+      <a href="#conclusion">Conclusión</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-ov"></div>
+  <div class="hero-pat"></div>
+  <div class="pts" id="pts"></div>
+  <div class="hero-c">
+    <div class="htag"><span class="dot"></span>Administración de Riesgos · 2026</div>
+    <h1>Matriz de Riesgos:<br><span class="acc">la brújula de las decisiones</span></h1>
+    <p class="hero-sub">Toda organización enfrenta incertidumbre. La matriz de riesgos convierte esa incertidumbre en información visible, priorizable y accionable. Así funciona.</p>
+    <div class="hpills">
+      <span class="hpill">📋 ISO 31000:2018</span>
+      <span class="hpill">🏛️ COSO ERM 2017</span>
+      <span class="hpill">⚖️ DAFP Versión 7</span>
+      <span class="hpill">🔬 Sector Salud</span>
+    </div>
+  </div>
+  <div class="bob">Explora el blog</div>
+</section>
+
+<!-- A — DEFINICION -->
+<section class="sec" id="definicion">
+  <div class="w">
+    <div class="ew">A · Definición y características</div>
+    <h2 class="st">¿Qué es una<br><span class="hl">Matriz de Riesgos?</span></h2>
+    <p class="lead">Una herramienta de gestión que representa visualmente los riesgos de una organización, cruzando la probabilidad de que ocurran con el impacto que tendrían si se materializan.</p>
+    <div class="def-g fu">
+      <div>
+        <div class="def-box">
+          <h4>📌 Definición formal</h4>
+          <p>Instrumento que identifica, clasifica y prioriza los riesgos organizacionales asignándoles valores de probabilidad e impacto. Según la ISO 31000:2018 y el COSO ERM 2017, su propósito es apoyar la toma de decisiones preventivas y correctivas con base en evidencia, no en intuición.</p>
+        </div>
+        <div class="carac6">
+          <div class="carac"><div class="ci">👁️</div><h5>Claridad visual</h5><p>Representa información compleja de forma gráfica y comprensible para todos los niveles de la organización.</p></div>
+          <div class="carac"><div class="ci">🎯</div><h5>Priorización</h5><p>Enfoca los recursos en los riesgos más críticos, evitando la dispersión de esfuerzos y presupuesto.</p></div>
+          <div class="carac"><div class="ci">🔗</div><h5>Trazabilidad</h5><p>Conecta cada riesgo con su causa, consecuencia y control en una cadena lógica y auditable.</p></div>
+          <div class="carac"><div class="ci">📊</div><h5>Comparabilidad</h5><p>Facilita la comparación de riesgos entre áreas, procesos o periodos distintos de forma objetiva.</p></div>
+          <div class="carac"><div class="ci">🛡️</div><h5>Enfoque preventivo</h5><p>Actúa antes del evento, no después. Anticipa amenazas y define controles con tiempo suficiente.</p></div>
+          <div class="carac"><div class="ci">🔄</div><h5>Flexibilidad</h5><p>Se adapta a cualquier sector, tamaño de organización y tipo de objetivos estratégicos y operativos.</p></div>
+        </div>
+      </div>
+      <img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=800&q=80"
+           alt="Directivos revisando documentos de gestión de riesgos en sala de juntas" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<!-- B — IDENTIFICACION -->
+<section class="sec" id="identificacion">
+  <div class="w">
+    <div class="ew">B · Identificación de riesgos</div>
+    <h2 class="st">¿Cómo se detectan<br><span class="hl">los riesgos?</span></h2>
+    <p class="lead">Identificar riesgos es el primer paso de la gestión. Se hace por procesos y fuentes, documentando lo esencial sin construir listados interminables e inutilizables.</p>
+    <div class="fuentes3 fu">
+      <div class="ftcard"><div class="fi">🔎</div><h5>Fuentes internas</h5><p>Auditorías previas, incidentes registrados, entrevistas con líderes de proceso y revisión de los controles existentes en la organización.</p></div>
+      <div class="ftcard"><div class="fi">🌍</div><h5>Fuentes externas</h5><p>Normativa legal vigente, tendencias del sector, benchmarking con organizaciones similares y análisis del entorno PESTEL.</p></div>
+      <div class="ftcard"><div class="fi">🧠</div><h5>Juicio experto</h5><p>Talleres de lluvia de ideas, método Delphi, consultas a expertos internos y externos con experiencia en el sector.</p></div>
+    </div>
+    <div class="id-g fu">
+      <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=700&q=80"
+           alt="Equipo gerencial en taller de identificación y gestión de riesgos corporativos" loading="lazy">
+      <div class="ckbox">
+        <h4>✅ Checklist — 10 preguntas guía para identificar riesgos</h4>
+        <div class="ck"><div class="cnum">1</div><p>¿Qué podría salir mal en este proceso y causar pérdidas económicas o humanas?</p></div>
+        <div class="ck"><div class="cnum">2</div><p>¿Existen dependencias de terceros o proveedores que podrían fallar sin aviso previo?</p></div>
+        <div class="ck"><div class="cnum">3</div><p>¿Hay normativas legales o sanitarias que la organización podría incumplir?</p></div>
+        <div class="ck"><div class="cnum">4</div><p>¿Qué ocurriría si el sistema tecnológico principal se cae por 24 horas?</p></div>
+        <div class="ck"><div class="cnum">5</div><p>¿Existe personal clave sin reemplazo capacitado disponible en caso de ausencia?</p></div>
+        <div class="ck"><div class="cnum">6</div><p>¿Los datos confidenciales de clientes o pacientes están protegidos contra accesos no autorizados?</p></div>
+        <div class="ck"><div class="cnum">7</div><p>¿Han ocurrido incidentes similares antes en esta área, proceso o sector?</p></div>
+        <div class="ck"><div class="cnum">8</div><p>¿Podrían cambios regulatorios afectar la operación en los próximos 12 meses?</p></div>
+        <div class="ck"><div class="cnum">9</div><p>¿Los proveedores críticos tienen planes de continuidad del negocio documentados?</p></div>
+        <div class="ck"><div class="cnum">10</div><p>¿La reputación de la organización podría verse afectada por un evento operativo interno?</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- C — PROBABILIDAD E IMPACTO -->
+<section class="sec" id="probabilidad">
+  <div class="w">
+    <div class="ew">C · Probabilidad e Impacto</div>
+    <h2 class="st">Dos dimensiones que<br><span class="hl">definen la prioridad</span></h2>
+    <p class="lead">Ningún riesgo se analiza en una sola dimensión. La combinación de qué tan probable es y qué tan grave sería determina su nivel real de urgencia.</p>
+    <div class="pi-g fu">
+      <div class="pi-cards">
+        <div class="pic prob">
+          <div class="pico">🎲</div>
+          <div><h5>Probabilidad</h5><p>Qué tan probable es que el evento de riesgo ocurra. Se mide con base en frecuencia histórica, tendencias del entorno, controles actuales y juicio experto. Puede ir de "muy improbable" a "casi seguro".</p></div>
+        </div>
+        <div class="pic imp">
+          <div class="pico">💥</div>
+          <div><h5>Impacto</h5><p>Qué tan grave sería si el riesgo se materializa. Se evalúa en seis dimensiones: financiera, operativa, legal, reputacional, de seguridad y de continuidad del negocio u operación.</p></div>
+        </div>
+        <div class="pic both">
+          <div class="pico">⚡</div>
+          <div><h5>¿Por qué evaluar los dos juntos?</h5><p>Un riesgo muy probable pero de bajo impacto puede ser menos urgente que uno poco probable pero catastrófico. Evaluar ambos en conjunto permite tomar decisiones racionales y asignar recursos donde realmente se necesitan.</p></div>
+        </div>
+        <div class="donut-pair">
+          <div class="dp-item"><canvas id="dp1" width="110" height="110"></canvas><div class="dl">Riesgos con<br>probabilidad alta</div></div>
+          <div class="dp-item"><canvas id="dp2" width="110" height="110"></canvas><div class="dl">Riesgos con impacto<br>crítico documentado</div></div>
+        </div>
+      </div>
+      <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=700&q=80"
+           alt="Analista de riesgos corporativos revisando indicadores y gráficas de gestión" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<!-- D — EVALUACION -->
+<section class="sec" id="evaluacion">
+  <div class="w">
+    <div class="ew">D · Evaluación de probabilidad e impacto</div>
+    <h2 class="st">La escala de<br><span class="hl">valoración de riesgos</span></h2>
+    <p class="lead">Para ser objetivos, se usan escalas numéricas estandarizadas. Cada nivel tiene criterios claros que eliminan la subjetividad en la evaluación.</p>
+    <div class="eval-g fu">
+      <div class="escala-box" id="escalabox">
+        <h4>📏 Escala de 5 niveles — Probabilidad</h4>
+        <div class="bitem"><div class="blbl"><span>Nivel 5 · Casi seguro (&gt;80%)</span><span class="bpct" style="color:#f87171;">95%</span></div><div class="btrack"><div class="bfill" style="background:linear-gradient(90deg,#be123c,#fb7185);" data-w="95"></div></div></div>
+        <div class="bitem"><div class="blbl"><span>Nivel 4 · Probable (60–80%)</span><span class="bpct" style="color:#fb923c;">78%</span></div><div class="btrack"><div class="bfill" style="background:linear-gradient(90deg,#c2410c,#fb923c);" data-w="78"></div></div></div>
+        <div class="bitem"><div class="blbl"><span>Nivel 3 · Posible (40–60%)</span><span class="bpct" style="color:#fbbf24;">58%</span></div><div class="btrack"><div class="bfill" style="background:linear-gradient(90deg,#b45309,#fbbf24);" data-w="58"></div></div></div>
+        <div class="bitem"><div class="blbl"><span>Nivel 2 · Improbable (20–40%)</span><span class="bpct" style="color:#86efac;">38%</span></div><div class="btrack"><div class="bfill" style="background:linear-gradient(90deg,#15803d,#86efac);" data-w="38"></div></div></div>
+        <div class="bitem"><div class="blbl"><span>Nivel 1 · Muy improbable (&lt;20%)</span><span class="bpct" style="color:#93c5fd;">18%</span></div><div class="btrack"><div class="bfill" style="background:linear-gradient(90deg,#1d4ed8,#93c5fd);" data-w="18"></div></div></div>
+        <div class="ediv"></div>
+        <h4 style="margin-bottom:16px;">📏 Escala de 5 niveles — Impacto</h4>
+        <div class="nivel"><div class="nbox" style="background:#fecdd3;color:#881337;">5</div><div class="ntxt"><h6>Catastrófico</h6><p>Pérdidas irreversibles, cierre de operaciones o daño reputacional permanente</p></div></div>
+        <div class="nivel"><div class="nbox" style="background:#fed7aa;color:#7c2d12;">4</div><div class="ntxt"><h6>Mayor</h6><p>Pérdidas significativas, suspensión prolongada de operaciones críticas</p></div></div>
+        <div class="nivel"><div class="nbox" style="background:#fef3c7;color:#78350f;">3</div><div class="ntxt"><h6>Moderado</h6><p>Impacto controlable con recursos adicionales, afecta varios procesos</p></div></div>
+        <div class="nivel"><div class="nbox" style="background:#d1fae5;color:#064e3b;">2</div><div class="ntxt"><h6>Menor</h6><p>Impacto limitado a un proceso, recuperación rápida posible</p></div></div>
+        <div class="nivel"><div class="nbox" style="background:#dbeafe;color:#1e3a8a;">1</div><div class="ntxt"><h6>Insignificante</h6><p>Sin consecuencias materiales apreciables para la organización</p></div></div>
+      </div>
+      <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=700&q=80"
+           alt="Ejecutivo corporativo analizando reportes de gestión de riesgos empresariales" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<!-- E — REPRESENTACION -->
+<section class="sec" id="representacion">
+  <div class="w">
+    <div class="ew">E · Representación gráfica</div>
+    <h2 class="st">El mapa de calor:<br><span class="hl">así se ve la matriz</span></h2>
+    <p class="lead">La representación más visual e intuitiva de la matriz de riesgos. Los colores revelan instantáneamente qué riesgos necesitan atención urgente.</p>
+    <div class="heat-intro fu">
+      <img src="https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?w=700&q=80"
+           alt="Especialista en riesgos analizando gráficos y datos en múltiples pantallas" loading="lazy">
+      <div class="heat-txt">
+        <h4>¿Cómo se lee el mapa de calor?</h4>
+        <p><strong>Eje vertical (Y):</strong> Probabilidad — de muy baja (abajo) a casi segura (arriba).</p>
+        <p><strong>Eje horizontal (X):</strong> Impacto — de insignificante (izquierda) a catastrófico (derecha).</p>
+        <p><strong>El color de la intersección</strong> determina el nivel de riesgo resultante. Rojo = acción inmediata de dirección. Verde = monitoreo rutinario.</p>
+        <p><strong>Priorización:</strong> Los riesgos en zona roja (crítico) requieren plan de acción con responsable, plazo y seguimiento desde la alta dirección.</p>
+        <div class="heat-legend">
+          <div class="hleg"><div class="hleg-dot" style="background:#d1fae5;"></div>Bajo — Aceptar</div>
+          <div class="hleg"><div class="hleg-dot" style="background:#fef3c7;"></div>Medio — Monitorear</div>
+          <div class="hleg"><div class="hleg-dot" style="background:#fed7aa;"></div>Alto — Mitigar</div>
+          <div class="hleg"><div class="hleg-dot" style="background:#fecdd3;"></div>Crítico — Acción urgente</div>
+        </div>
+      </div>
+    </div>
+    <div class="heat-map-wrap fu">
+      <div class="heat-map">
+        <div class="hcell hhead"></div>
+        <div class="hcell hhead">Insig. (1)</div>
+        <div class="hcell hhead">Menor (2)</div>
+        <div class="hcell hhead">Moderado (3)</div>
+        <div class="hcell hhead">Mayor (4)</div>
+        <div class="hcell hhead">Catastrófico (5)</div>
+        <div class="hcell hlabel">Casi seguro (5)</div>
+        <div class="hcell hmed">MEDIO 5</div><div class="hcell hhigh">ALTO 10</div><div class="hcell hcrit">CRÍTICO 15</div><div class="hcell hcrit">CRÍTICO 20</div><div class="hcell hcrit">CRÍTICO 25</div>
+        <div class="hcell hlabel">Probable (4)</div>
+        <div class="hcell hlow">BAJO 4</div><div class="hcell hmed">MEDIO 8</div><div class="hcell hhigh">ALTO 12</div><div class="hcell hcrit">CRÍTICO 16</div><div class="hcell hcrit">CRÍTICO 20</div>
+        <div class="hcell hlabel">Posible (3)</div>
+        <div class="hcell hlow">BAJO 3</div><div class="hcell hmed">MEDIO 6</div><div class="hcell hmed">MEDIO 9</div><div class="hcell hhigh">ALTO 12</div><div class="hcell hcrit">CRÍTICO 15</div>
+        <div class="hcell hlabel">Improbable (2)</div>
+        <div class="hcell hlow">BAJO 2</div><div class="hcell hlow">BAJO 4</div><div class="hcell hmed">MEDIO 6</div><div class="hcell hhigh">ALTO 8</div><div class="hcell hhigh">ALTO 10</div>
+        <div class="hcell hlabel">Muy imp. (1)</div>
+        <div class="hcell hlow">BAJO 1</div><div class="hcell hlow">BAJO 2</div><div class="hcell hlow">BAJO 3</div><div class="hcell hmed">MEDIO 4</div><div class="hcell hmed">MEDIO 5</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EJEMPLO SECTOR SALUD -->
+<section class="sec" id="ejemplo">
+  <div class="w">
+    <div class="ew">Ejemplo aplicado por sector</div>
+    <h2 class="st">Sector Salud:<br><span class="hl">Clínica Privada de Mediana Complejidad</span></h2>
+    <p class="lead">El sector salud combina riesgos clínicos, operativos, legales y tecnológicos de alta sensibilidad. Un solo error puede costar vidas además de recursos.</p>
+    <div class="sector-hero fu">
+      <div>
+        <h4>🏥 Contexto del sector</h4>
+        <p>Una clínica privada de mediana complejidad en Colombia atiende urgencias, hospitalización, cirugías ambulatorias y consulta externa, con aproximadamente 150 empleados entre personal clínico y administrativo. Está sujeta a la habilitación del Ministerio de Salud, la acreditación en calidad y la vigilancia de la Supersalud. En este entorno, los riesgos clínicos y los relacionados con la continuidad del servicio representan las mayores amenazas para pacientes, personal y sostenibilidad institucional.</p>
+      </div>
+      <img src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=700&q=80"
+           alt="Clínica y hospital moderno sector salud Colombia" loading="lazy">
+    </div>
+    <div class="matrix-wrap fu">
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th>Proceso / Área</th>
+            <th>Riesgo (Evento)</th>
+            <th>Causa</th>
+            <th>Consecuencia</th>
+            <th>Prob.</th>
+            <th>Imp.</th>
+            <th>Nivel</th>
+            <th>Control Propuesto</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Atención al Paciente</td>
+            <td>Error en la administración de medicamentos</td>
+            <td>Falta de doble verificación y sobrecarga de enfermería</td>
+            <td>Daño al paciente, muerte, demanda judicial, pérdida de habilitación</td>
+            <td>4</td><td>5</td>
+            <td><span class="bn bn-crit">CRÍTICO</span></td>
+            <td>Protocolo de doble verificación, código de barras en medicamentos, capacitación continua</td>
+          </tr>
+          <tr>
+            <td>Infecciones</td>
+            <td>Brote de infección asociada a atención en salud (IAAS)</td>
+            <td>Deficiencias en protocolos de higiene de manos y esterilización</td>
+            <td>Morbilidad de pacientes, cierre de áreas, sanciones Supersalud</td>
+            <td>3</td><td>5</td>
+            <td><span class="bn bn-crit">CRÍTICO</span></td>
+            <td>Comité de IAAS activo, auditorías de higiene de manos, cultivos de ambiente periódicos</td>
+          </tr>
+          <tr>
+            <td>Tecnología</td>
+            <td>Fallo del sistema de historia clínica electrónica</td>
+            <td>Infraestructura tecnológica sin redundancia ni backups frecuentes</td>
+            <td>Interrupción de atención, pérdida de información clínica crítica</td>
+            <td>3</td><td>4</td>
+            <td><span class="bn bn-alto">ALTO</span></td>
+            <td>Backups automáticos cada 4 horas, servidor espejo, plan de contingencia en papel</td>
+          </tr>
+          <tr>
+            <td>Talento Humano</td>
+            <td>Escasez de personal especializado en turno nocturno</td>
+            <td>Alta rotación, falta de banco de hojas de vida activo</td>
+            <td>Riesgo clínico por atención deficiente, sobrecarga del equipo disponible</td>
+            <td>4</td><td>4</td>
+            <td><span class="bn bn-crit">CRÍTICO</span></td>
+            <td>Banco de suplentes activo, contrato con bolsas de empleo especializadas en salud</td>
+          </tr>
+          <tr>
+            <td>Cumplimiento</td>
+            <td>Pérdida de habilitación por incumplimiento de estándares</td>
+            <td>Falta de seguimiento sistemático a los estándares del SOGCS</td>
+            <td>Cierre temporal o definitivo, pérdida de contratos con EPS</td>
+            <td>2</td><td>5</td>
+            <td><span class="bn bn-alto">ALTO</span></td>
+            <td>Autoevaluación trimestral de estándares, responsable de calidad dedicado</td>
+          </tr>
+          <tr>
+            <td>Financiero</td>
+            <td>Cartera vencida con EPS superior al 30%</td>
+            <td>Demoras en radicación de cuentas médicas y glosas no resueltas</td>
+            <td>Iliquidez operativa, incumplimiento de nómina y proveedores</td>
+            <td>3</td><td>4</td>
+            <td><span class="bn bn-alto">ALTO</span></td>
+            <td>Área de cartera con indicadores semanales, comité de glosas, facturación electrónica</td>
+          </tr>
+          <tr>
+            <td>Seguridad</td>
+            <td>Robo de equipos biomédicos de alto costo</td>
+            <td>Controles de acceso físico insuficientes en áreas críticas</td>
+            <td>Pérdida patrimonial, interrupción de procedimientos especializados</td>
+            <td>2</td><td>3</td>
+            <td><span class="bn bn-medio">MEDIO</span></td>
+            <td>CCTV en áreas críticas, inventario georeferenciado, vigilancia 24/7</td>
+          </tr>
+          <tr>
+            <td>Reputación</td>
+            <td>Crisis mediática por queja de paciente en redes sociales</td>
+            <td>Mala experiencia de atención sin canal de resolución oportuna</td>
+            <td>Pérdida de pacientes particulares, afectación de contratos</td>
+            <td>3</td><td>3</td>
+            <td><span class="bn bn-medio">MEDIO</span></td>
+            <td>Protocolo de atención al usuario, monitoreo de redes, defensor del paciente</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- CONCLUSION -->
+<section id="conclusion">
+  <div class="cbg"></div>
+  <div class="cin fu">
+    <div class="ey">💡 Reflexión final</div>
+    <h2>Gestionar riesgos es gestionar el futuro de la organización</h2>
+    <div class="trio">
+      <div class="trio-box"><div class="tn counter" data-t="70">0</div><div class="tl">% de organizaciones que fracasan no tenían gestión de riesgos activa</div></div>
+      <div class="trio-box"><div class="tn counter" data-t="8">0</div><div class="tl">riesgos identificados en la clínica del caso práctico aplicado</div></div>
+      <div class="trio-box"><div class="tn counter" data-t="5">0</div><div class="tl">niveles de evaluación en la escala de probabilidad e impacto</div></div>
+    </div>
+    <p>La matriz de riesgos no es un formulario que se llena una vez al año. Es un instrumento vivo que debe revisarse, actualizarse y comunicarse en todos los niveles de la organización. Su valor real está en convertir la incertidumbre en información accionable.</p>
+    <p>En el sector salud, donde las consecuencias pueden ser irreversibles, la gestión del riesgo no es una opción estratégica — es una obligación ética con los pacientes y con el personal que los atiende.</p>
+    <div class="cquote">"El riesgo que no se gestiona no desaparece — solo espera el momento menos oportuno para materializarse."</div>
+  </div>
+</section>
+
+<!-- AUTHOR -->
+<div class="auth-sec">
+  <div class="auth-card fu">
+    <div class="aav">📊</div>
+    <h3>Yilber Steven Tacha Machado</h3>
+    <div class="uni">Fundación Universitaria Compensar</div>
+    <div class="dt">Mayo de 2026</div>
+    <div class="adiv"></div>
+    <div class="cr">Administración de Riesgos · Docente: Deicy Navarro</div>
+  </div>
+</div>
+
+<!-- REFS -->
+<div class="refs">
+  <div class="w">
+    <h3>📚 Referencias</h3>
+    <p>Committee of Sponsoring Organizations. (2017). <em>Enterprise Risk Management — Integrating with strategy and performance.</em> COSO.</p>
+    <p>Departamento Administrativo de la Función Pública. (2025). <em>Guía para la gestión integral del riesgo en entidades públicas</em> (Versión 7). DAFP.</p>
+    <p>International Organization for Standardization. (2018). <em>ISO 31000:2018 Risk management — Guidelines.</em></p>
+    <p>International Organization for Standardization. (2019). <em>IEC 31010:2019 Risk management — Risk assessment techniques.</em></p>
+    <p>Ross, R. S. (2012). <em>Guide for conducting risk assessments</em> (NIST SP 800-30 Rev. 1). NIST.</p>
+  </div>
+</div>
+
+<footer>© 2026 · Yilber Steven Tacha Machado · Fundación Universitaria Compensar · Administración de Riesgos</footer>
+
+<script>
+/* PROGRESS */
+const prog=document.getElementById('prog');
+window.addEventListener('scroll',()=>{
+  prog.style.width=(window.scrollY/(document.documentElement.scrollHeight-window.innerHeight)*100)+'%';
+});
+
+/* NAV ACTIVE */
+document.querySelectorAll('section[id]').forEach(s=>{
+  new IntersectionObserver(en=>{
+    if(en[0].isIntersecting){
+      document.querySelectorAll('.nlinks a').forEach(a=>a.classList.remove('act'));
+      const l=document.querySelector(`.nlinks a[href="#${s.id}"]`);
+      if(l)l.classList.add('act');
+    }
+  },{threshold:.3}).observe(s);
+});
+
+/* FADE UP */
+document.querySelectorAll('.fu').forEach((el,i)=>{
+  el.style.transitionDelay=(i%4)*.1+'s';
+  new IntersectionObserver(en=>{
+    if(en[0].isIntersecting)en[0].target.classList.add('on');
+  },{threshold:.08}).observe(el);
+});
+
+/* PARTICLES */
+const pw=document.getElementById('pts');
+for(let i=0;i<16;i++){
+  const p=document.createElement('div');p.className='pt';
+  p.style.cssText=`left:${Math.random()*100}%;bottom:${Math.random()*40}%;width:${3+Math.random()*5}px;height:${3+Math.random()*5}px;animation-delay:${Math.random()*8}s;animation-duration:${6+Math.random()*5}s;`;
+  pw.appendChild(p);
+}
+
+/* COUNTERS */
+document.querySelectorAll('.counter').forEach(c=>{
+  new IntersectionObserver(en=>{
+    if(en[0].isIntersecting){
+      const tgt=+c.dataset.t;let cur=0;
+      const step=Math.ceil(tgt/40);
+      const t=setInterval(()=>{cur=Math.min(cur+step,tgt);c.textContent=cur+(tgt>=10?'%':'');if(cur>=tgt)clearInterval(t);},40);
+    }
+  },{threshold:.5}).observe(c);
+});
+
+/* BARS */
+const eb=document.getElementById('escalabox');
+if(eb){new IntersectionObserver(en=>{
+  if(en[0].isIntersecting)document.querySelectorAll('.bfill').forEach(b=>{b.style.width=b.dataset.w+'%';});
+},{threshold:.3}).observe(eb);}
+
+/* DONUTS */
+function donut(id,pct,color){
+  const c=document.getElementById(id);if(!c)return;
+  const ctx=c.getContext('2d');
+  const cx=55,cy=55,r=40,lw=10,sa=-Math.PI/2;
+  function draw(prog){
+    ctx.clearRect(0,0,110,110);
+    ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);
+    ctx.strokeStyle='rgba(26,10,15,.1)';ctx.lineWidth=lw;ctx.stroke();
+    ctx.beginPath();ctx.arc(cx,cy,r,sa,sa+Math.PI*2*prog);
+    ctx.strokeStyle=color;ctx.lineWidth=lw;ctx.lineCap='round';ctx.stroke();
+    ctx.fillStyle=color;ctx.font='bold 15px Raleway,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(Math.round(prog*pct)+'%',cx,cy);
+  }
+  let done=false;
+  new IntersectionObserver(en=>{
+    if(en[0].isIntersecting&&!done){
+      done=true;let start=null;
+      (function ani(ts){if(!start)start=ts;const p=Math.min((ts-start)/1300,1);draw(p*(pct/100));if(p<1)requestAnimationFrame(ani);})(performance.now());
+    }
+  },{threshold:.5}).observe(c);
+}
+donut('dp1',68,'#a8264e');
+donut('dp2',45,'#d4a017');
+</script>
+</body>
+</html>
